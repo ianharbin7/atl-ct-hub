@@ -93,8 +93,8 @@
   .tile .s { grid-column: var(--lc, auto); grid-row: var(--sr, auto); margin-top: var(--sm, 2cqh); align-self: var(--sa, auto); font-size: var(--sf, min(11cqh, 6cqw)); }
   .tile .l:last-child { grid-row: var(--lr1, auto); align-self: var(--la1, auto); }
   @container (aspect-ratio < 1) or (max-width: 780px) { .tile { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr 1fr; align-items: center; column-gap: 4cqw; row-gap: 0;
-    --vc: 1; --vr: 1 / span 2; --vf: min(100cqh, 17cqw); --vlh: .8; --lc: 2; --lr: 1; --lm: 0; --la: end; --lf: min(26cqh, 5cqw); --sr: 2; --sm: .5cqh; --sa: start; --sf: min(19cqh, 4cqw); --lr1: 1 / span 2; --la1: center; } }
-  @container (aspect-ratio < 1) or (max-width: 780px) { .tiles { grid-template-columns: 1fr; } .body:has(.rows) > .tiles, .body:has(.bars) > .tiles, .body:has(.gauge) > .tiles, .body:has(.chartbox) > .tiles, .body:has(.says) > .tiles { height: calc(var(--n, 3) * 11cqh); } }
+    --vc: 1; --vr: 1 / span 2; --vf: min(78cqh, 14cqw); --vlh: .85; --lc: 2; --lr: 1; --lm: 0; --la: end; --lf: min(28cqh, 5cqw); --sr: 2; --sm: .5cqh; --sa: start; --sf: min(21cqh, 4cqw); --lr1: 1 / span 2; --la1: center; } }
+  @container (aspect-ratio < 1) or (max-width: 780px) { .tiles { grid-template-columns: 1fr; } .body:has(.rows) > .tiles, .body:has(.bars) > .tiles, .body:has(.gauge) > .tiles, .body:has(.chartbox) > .tiles, .body:has(.says) > .tiles { height: calc(var(--n, 3) * 13.5cqh); } }
   .tile.red .v { color: #ff7b7b; } .tile.amber .v { color: #fbbf24; } .tile.green .v { color: #5eea96; }
 
   /* bars */
@@ -154,12 +154,17 @@
   .chartbox .cs { width: 100%; height: 100%; min-height: 0; }
   .chartbox svg { width: 100%; height: 100%; display: block; }
 
+  /* 'share that came back': dial and two tiles side by side on top, the graph always gets at least the lower 45% */
+  .rate { flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.6cqh 2.5cqw; align-items: stretch; height: 34cqh; }
+  .rate .gauge { height: 100%; } .rate .gauge svg { width: auto; height: 100%; aspect-ratio: 1; }
+  .rate .tiles { height: 100% !important; grid-template-columns: 1fr !important; }
+  .body:has(.rate) > .chartbox { flex: 1 1 0; min-height: 42cqh; }
   /* wide, short panels: dial + tiles on the left, graph fills the right */
   @container (aspect-ratio > 1.45) {
-    .body:has(.gauge):has(.chartbox) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); grid-template-rows: auto minmax(0, 1fr); gap: 2cqh 2.5cqw; align-content: stretch; }
-    .body:has(.gauge):has(.chartbox) > .gauge { grid-column: 1; grid-row: 1; }
-    .body:has(.gauge):has(.chartbox) > .tiles { grid-column: 1; grid-row: 2; height: auto; }
-    .body:has(.gauge):has(.chartbox) > .chartbox { grid-column: 2; grid-row: 1 / 3; }
+    .body:has(.rate) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 2cqh 2.5cqw; align-content: stretch; }
+    .body:has(.rate) > .rate { grid-column: 1; height: auto; grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+    .body:has(.rate) > .rate .gauge { height: 30cqh; } .body:has(.rate) > .rate .gauge svg { width: 30cqh; height: 30cqh; }
+    .body:has(.rate) > .chartbox { grid-column: 2; min-height: 0; }
   }
 
   /* plain words */
@@ -173,6 +178,16 @@
   .tile .v { font-size: calc(var(--vf, min(52cqh, 19cqw)) * var(--vk, 1)); }
   .say span { font-size: calc(min(5.2cqh, 5.6cqw) * var(--fk, 1)); }
   .say b { font-size: calc(min(3cqh, 3.2cqw) * var(--fk, 1)); }
+  .tile .l { font-size: calc(max(var(--lf, min(13cqh, 6.4cqw)), 1.55vh) * var(--fk, 1)); }
+  .tile .s { font-size: calc(max(var(--sf, min(11cqh, 6cqw)), 1.4vh) * var(--fk, 1)); }
+  .tile .v { font-size: calc(var(--vf, min(52cqh, 19cqw)) * var(--vk, 1)); }
+  .bar .x small, .row .a small, .goal .a small { font-size: max(2.6cqh, 1.35cqw, 1.45vh); }
+  .foot { font-size: max(2.4cqh, 1.2cqw, 1.3vh); }
+  .tiles .tile { min-height: 5.5vh; }
+  .scr .goal .a small { font-size: max(2.4cqh, 1.25cqw, 1.6vh); } .scr .goal .st { font-size: max(2.9cqh, 1.5cqw, 1.6vh); } .scr .goal .a { font-size: max(3.1cqh, 1.6cqw, 1.7vh); }
+  .scr .note { font-size: max(2.8cqh, 1.4cqw, 1.6vh); } .scr .sub { font-size: max(3.2cqh, 1.6cqw, 1.5vh); }
+  .say b { font-size: calc(max(min(3cqh, 3.2cqw), 1.5vh) * var(--fk, 1)); } .say span { font-size: calc(max(min(5.2cqh, 5.6cqw), 1.9vh) * var(--fk, 1)); }
+  .hero .l { font-size: max(3.1cqh, 1.6cqw, 1.5vh); }
   .empty { margin: auto; font-size: 3cqh; color: var(--mut); text-align: center; }
   .scr.cr .row .a small { white-space: normal; line-height: 1.25; }
   .scr.cr { --c: #fb923c; } .scr.mv { --c: #a78bfa; } .scr.co { --c: #f59e0b; } .scr.act { --c: #2dd4bf; } .scr.tg { --c: #f472b6; }
@@ -217,7 +232,7 @@ const money = n => { n = Number(n || 0); const a = Math.abs(n);
   return a >= 1e6 ? '$' + (n / 1e6).toFixed(a >= 1e7 ? 1 : 2).replace(/\.?0+$/, '') + 'M' : a >= 1e3 ? '$' + Math.round(n / 1e3).toLocaleString('en-US') + 'K' : '$' + Math.round(n); };
 const moneyFull = n => '$' + Math.round(Number(n || 0)).toLocaleString('en-US');
 const pct = n => Math.round(Number(n || 0) * 100) + '%';
-const title = s => String(s || '').toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase()).replace(/\bAo[gs]\b/, 'AOS').replace(/\bRon\b/, 'RON').replace(/\bRad\b/, 'RAD').replace(/\bAtl\b/, 'ATL');
+const title = s => String(s || '').toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase()).replace(/\b(Ao[gs]|Sos|Ron|Rad|Atl|Rts|Ats|Mro|Ndt|Dg|Ct|Ai|Toc\d?|Ata|Etd|Eta|Awb)\b/g, m => m.toUpperCase());
 const holder = n => { n = String(n || '').replace(/^\d+\w*\s+/, '') || String(n || ''); return /^\(?blank\)?$/i.test(n) ? 'Unassigned' : n; };
 const cut = (s, n) => { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
 
@@ -259,12 +274,17 @@ function fitCharts() {
 function fitText() {
   document.querySelectorAll('.scr.on .tile, .scr.on .say').forEach(el => {
     if (el.clientHeight < 20) return;
-    const over = () => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1;
-    if (el.dataset.fkw === el.clientWidth + 'x' + el.clientHeight + ':' + el.textContent.length) return;
+    const base = el.offsetTop;
+    // offset sizes ignore the entry animation (which moves and scales things), so a tile is never judged "too big" just because it is mid-animation
+    const over = () => [...el.children].some(c => {
+      const top = c.offsetTop - (c.offsetParent === el ? 0 : base), left = c.offsetLeft - (c.offsetParent === el ? 0 : el.offsetLeft);
+      return top + c.offsetHeight > el.clientHeight + 1 || left + c.offsetWidth > el.clientWidth + 1 || c.scrollWidth > c.offsetWidth + 1; });
+    const key = el.clientWidth + 'x' + el.clientHeight + ':' + el.textContent.length;
+    if (el.dataset.fkw === key) return;
     el.style.removeProperty('--fk'); el.style.removeProperty('--vk');
-    let k = 1; while (over() && k > .45) { k -= .05; el.style.setProperty('--fk', k.toFixed(2)); }
-    let vk = 1; while (over() && vk > .6) { vk -= .05; el.style.setProperty('--vk', vk.toFixed(2)); }
-    el.dataset.fkw = el.clientWidth + 'x' + el.clientHeight + ':' + el.textContent.length;
+    let vk = 1; while (over() && vk > .55) { vk -= .05; el.style.setProperty('--vk', vk.toFixed(2)); }
+    let k = 1; while (over() && k > .85) { k -= .05; el.style.setProperty('--fk', k.toFixed(2)); }
+    el.dataset.fkw = key;
   });
 }
 if (window.ResizeObserver) new ResizeObserver(() => fitCharts()).observe(document.documentElement);
@@ -405,7 +425,7 @@ function buildScreens() {
   if (tr.length > 2 && tr.some(t => t.crit != null)) add('ct', 'Tools gone 30+ days, over time', 'Number of Central Tooling tools that have been out 30 days or more',
     `<div class="note now">${num(f.crit)} on ${f.d ? f.d.slice(5).replace('-', '/') : 'day one'} → <b style="color:#fff">${num(ct.crit)}</b> today</div><div class="chartbox">${chart(tr, 'crit', '#f59e0b', v => num(Math.round(v)))}</div>`);
   add('ct', 'Share of our tools that came back', 'Of all the tools we sent out, how many have been returned',
-    `<div class="gauge">${gauge(ct.recoveryRate)}<div class="gtxt"><div class="note">of tools sent out have come back</div></div></div>` + tiles([{ v: num(ct.recovered), l: 'Tools returned' }, { v: money(ct.recoveredValue), l: 'Dollars recovered', c: 'green' }]) + `<div class="chartbox" style="flex:1;min-height:0">${chart(tr, 'rate', '#22c55e', v => Math.round(v * 100) + '%', [0, 1], [800, 420])}</div>`);
+    `<div class="rate"><div class="gauge">${gauge(ct.recoveryRate)}</div>` + tiles([{ v: num(ct.recovered), l: 'Tools returned' }, { v: money(ct.recoveredValue), l: 'Dollars recovered', c: 'green' }]) + `</div><div class="chartbox" style="flex:1;min-height:0">${chart(tr, 'rate', '#22c55e', v => Math.round(v * 100) + '%', [0, 1], [800, 420])}</div>`);
   add('ct', 'How far we have come', 'Change since we started tracking on ' + (f.d ? f.d.slice(5).replace('-', '/') : 'day one'),
     tiles([{ v: num(Math.abs(sb.out || 0)), l: (sb.out || 0) <= 0 ? 'Fewer tools out' : 'More tools out', s: 'than when we started', c: (sb.out || 0) <= 0 ? 'green' : 'red' }, { v: money(Math.abs(sb.value || 0)), l: (sb.value || 0) <= 0 ? 'Less money out' : 'More money out', s: 'than when we started', c: (sb.value || 0) <= 0 ? 'green' : 'red' }]) + tiles([{ v: num(Math.abs(sb.crit || 0)), l: 'Fewer tools gone 30+ days', s: 'than when we started', c: 'green' }, { v: pct(ct.recoveryRate), l: 'Share returned', c: 'green' }]));
   add('ct', 'Reminder emails to stations', 'Emails we sent asking stations to send our tools back',
@@ -525,8 +545,12 @@ function buildScreens() {
           { a: 'Line tool rooms', sub: num(gl.a) + ' tools assigned · ' + num(gl.o) + ' overdue · ' + money(gl.v) + ' away', b: num(gl.w) + ' away', c: 'amber' }]) +
         tiles([{ v: num(gb.a + gl.a), l: 'Tools assigned to Base and Line' }, { v: num(gb.w + gl.w), l: 'Away from their room', s: p1((gb.a + gl.a) ? (gb.w + gl.w) / (gb.a + gl.a) : 0) + ' of all', c: 'amber' }, { v: num(gb.o + gl.o), l: 'Overdue', c: 'red' }]));
     }
-    add('cr', 'How healthy are our tool rooms?', 'A room is green when under 1.5% of its tools are overdue, amber at 1.5%–3%, red at 3% or more',
-      tiles([{ v: cnt('GREEN'), l: 'Green: healthy', c: 'green' }, { v: cnt('AMBER'), l: 'Amber: watch', c: 'amber' }]) + tiles([{ v: cnt('RED'), l: 'Red: needs help', c: 'red' }, { v: R.length, l: 'Tool rooms in all' }]) + `<div class="note">Across the other ${num((O.red || 0) + (O.amber || 0) + (O.green || 0) + (O.small || 0))} ATL cribs: ${num(O.red || 0)} red, ${num(O.amber || 0)} amber, ${num(O.green || 0)} green</div>`);
+    {
+      const nG = cnt('GREEN'), nA = cnt('AMBER'), nR = cnt('RED'), nS = R.filter(r => !['GREEN', 'AMBER', 'RED'].includes(r.health)).length;
+      add('cr', 'How healthy are our tool rooms?', 'A room is green when under 1.5% of its tools are overdue, amber at 1.5%\u20133%, red at 3% or more. Rooms with very few tools are not rated.',
+        tiles([{ v: nG, l: 'Green: healthy', c: 'green' }, { v: nA, l: 'Amber: watch', c: 'amber' }, { v: nR, l: 'Red: needs help', c: 'red' }].concat(nS ? [{ v: nS, l: 'Too few tools to rate' }] : [])) +
+        `<div class="note">${nG} + ${nA} + ${nR}${nS ? ' + ' + nS : ''} = ${R.length} Dept 593 tool rooms</div>`);
+    }
     add('cr', 'Tools in each tool room', 'Number of tools assigned to each Dept 593 tool room (largest six)',
       bars(top('assigned').map(r => ({ n: crib(r.name), v: r.assigned }))));
     add('cr', 'Tools away from each tool room', 'Number of each room\'s tools that are somewhere else right now',
@@ -612,7 +636,7 @@ function miniPages() {
   const chip = (b, sp, pct, col, x) => `<div class="ch${x ? ' x' : ''}"${pct != null && col ? ` style="--p:${pct}%;--c:${col}59"` : ''}><b>${esc(b)}</b><span>${esc(sp)}</span></div>`;
   const bx = (t, sub, body, w, ac, cls) => `<div class="bx" style="--w:${w || 1};--ac:${ac || 'var(--line)'}"><div class="bt">${esc(t)}${sub ? `<small>${esc(sub)}</small>` : ''}</div><div class="bb${cls ? ' ' + cls : ''}">${body}</div></div>`;
   const sp = (k, c) => tr.length > 3 ? sparkline(tr.map(t => t[k]), c) : '';
-  const rate = (ct.sinceBaseline && ct.sinceBaseline.rate) || Math.round((ct.recoveryRate || 0) * 100);
+  const rate = Math.round((ct.recoveryRate || 0) * 100) || (ct.sinceBaseline && ct.sinceBaseline.rate) || 0;   // same number as the full 'tools that came back' screen
   const B = {};
   B.out = bx('Tools out', tr.length > 3 ? 'since ' + tr[0].d.slice(5) : '', sp('out', '#60a5fa') + `<div class="n">${ct.out}</div>`, 1, '#60a5fa', 'gr');
   B.worth = bx('Worth', tr.length > 3 ? 'since ' + tr[0].d.slice(5) : '', sp('value', '#f87171') + `<div class="n">${money(ct.value)}</div>`, 1, '#f87171', 'gr');
