@@ -69,8 +69,9 @@
   .smleg i { display: inline-block; width: 1.6cqw; height: max(5px, .8cqh); border-radius: 4px; margin-right: .5cqw; vertical-align: middle; }
   .smoff { color: var(--ink); }
   /* wide, short box (board plus panel): map on the left, legend as a column on the right, so the map is as big as the box allows */
-  @container (aspect-ratio > 2.2) { .smap { flex-direction: row; align-items: stretch; gap: 2.4cqw; } .smap svg { flex: 1 1 0; min-width: 0; } .smleg { flex: 0 0 21cqw; display: grid; grid-template-columns: 1fr 1fr; align-content: center; gap: .9cqh .8cqw; font-size: clamp(10px, 1.3cqw, 19px); } .smleg i { height: max(4px, .6cqh); } .smleg span { white-space: nowrap; } .smleg span:nth-last-child(1):nth-child(odd), .smleg .smoff { grid-column: 1 / -1; white-space: normal; }
-    .scr:has(.smap) .sub { display: none; } .scr:has(.smap) .top { flex-direction: row; align-items: center; gap: 2cqw; margin-bottom: 1cqh; } .scr:has(.smap) .ttl { font-size: max(4.6cqh, 2.4cqw); } }
+  @container (aspect-ratio > 2.2) { .smap { position: relative; flex-direction: row; align-items: stretch; gap: 2.4cqw; } .smap svg { flex: 1 1 0; min-width: 0; } .smleg { position: absolute; right: 0; bottom: 0; width: max-content; max-width: 25cqw; display: grid; grid-template-columns: auto auto; justify-content: start; align-content: center; gap: .9cqh .8cqw; font-size: clamp(10px, 1.3cqw, 19px); } .smleg i { height: max(4px, .6cqh); } .smleg span { white-space: nowrap; } .smleg span:nth-last-child(1):nth-child(odd), .smleg .smoff { grid-column: 1 / -1; white-space: normal; }
+    .scr:has(.smap) .sub { display: none; } .scr:has(.smap) .top { flex-direction: row; align-items: center; gap: 2cqw; margin-bottom: 1cqh; } .scr:has(.smap) .ttl { font-size: max(4.6cqh, 2.4cqw); }
+    .scr:has(.smap) .top { margin-bottom: .4cqh; } .scr:has(.smap) .foot { position: absolute; right: 1.6vw; bottom: 2.4vh; margin: 0; } .smleg { bottom: calc(max(2.4cqh, 1.2cqw, 1.3vh) * 1.8); } }
   .body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 2.6cqh; justify-content: space-evenly; }
   .foot { flex: none; margin-top: 1.2cqh; font-size: max(2.4cqh, 1.2cqw); color: var(--mut); text-align: right; }
 
@@ -339,19 +340,31 @@ function stationMap(list) {
 // Draw the map to fit its box exactly, so it fills the block at any size. Stations that sit on top of each other (JFK, LGA, EWR, BOS) are spread apart.
 function drawMap(svg, W, H) {
   const list = SM_LIST.filter(s => STN_LL[String(s.name).toUpperCase()]);
-  const f = Math.max(11, Math.min(26, H / 30, W / 24)), r = f * .75, mx0 = f * 4.4, my0 = f * 1.6;
-  const LON0 = -125, LON1 = -62, LAT0 = 50, LAT1 = 24, wu = (LON1 - LON0) * .79, hu = (LAT0 - LAT1) * 1.12;
-  let sx = (W - 2 * mx0) / wu, sy = (H - 2 * my0) / hu;
+  const f = Math.max(11, Math.min(26, H / 30, W / 24)), r = f * .75, mx0 = f * 4.4, my0 = f * 1.1;
+  // The map is cut close to the coastline, so it can be drawn as big as the box allows
+  const LON0 = -125, LON1 = -66.9, LAT0 = 49.4, LAT1 = 24.6, wu = (LON1 - LON0) * .79, hu = (LAT0 - LAT1) * 1.12;
+  const isNE = q => q.lo > -82.5 && STN_LL[String(q.s.name).toUpperCase()][0] > 36.5;
+  const neN = list.filter(s => { const q = STN_LL[String(s.name).toUpperCase()]; return q[1] > -82.5 && q[0] > 36.5; }).length;
+  // room at the sides for the west coast names and, on the right, the lined-up Northeast column
+  // In the wide box the legend sits in the bottom right corner of the map's box. If the Northeast stations fit in the free space above it,
+  // they are lined up there, in line with the legend, and the map gets the rest of the width.
+  const lg = svg.parentNode.querySelector('.smleg'), lgOn = lg && getComputedStyle(lg).position === 'absolute';
+  const sr = svg.getBoundingClientRect(), lr = lgOn ? lg.getBoundingClientRect() : null;
+  const legL = lr ? lr.left - sr.left : W, legT = lr ? lr.top - sr.top : H;
+  const colStep = neN > 1 ? Math.min(f * 2.3, (legT - f * 1.6 - my0 - r) / (neN - 1)) : 0, overLeg = lgOn && neN > 1 && colStep >= f * 1.9;
+  const mapW = lgOn ? legL - (overLeg ? 0 : W * .02) : W;
+  const padL = f * 1.9, gapNE = f * 1.5, padR = (W - mapW) + (overLeg ? f * 1.6 : neN > 1 ? gapNE + r + 6 + f * 2.7 : f * 1.5);
+  let sx = (W - padL - padR) / wu, sy = (H - 2 * my0) / hu;
   if (sx > sy * 1.8) sx = sy * 1.8; if (sy > sx * 2.4) sy = sx * 2.4;
-  const ox = (W - wu * sx) / 2, oy = (H - hu * sy) / 2;
+  const ox = padL + (W - padL - padR - wu * sx) / 2, oy = (H - hu * sy) / 2;
   const P = (la, lo) => [ox + (lo - LON0) * .79 * sx, oy + (LAT0 - la) * 1.12 * sy];
   const A = P(33.64, -84.43), col = (v, d) => smColor(v);
   const pts = list.map(s => { const q = STN_LL[String(s.name).toUpperCase()], t = P(q[0], q[1]); return { s, t, x: t[0], y: t[1], lo: q[1] }; });
-  // The crowded Northeast (JFK, LGA, EWR, BOS...) is lined up in a column out over the ocean, each with a thin leader to its real spot
-  const ne = pts.filter(q => q.lo > -82.5 && STN_LL[String(q.s.name).toUpperCase()][0] > 36.5).sort((u, v) => v.t[1] * -1 - u.t[1] * -1);
+  // The crowded Northeast (JFK, LGA, EWR, BOS...) is lined up in a straight, evenly spaced column just past the coast, each with a thin leader to its real spot
+  const ne = pts.filter(isNE).sort((u, v) => u.t[1] - v.t[1]);
   if (ne.length > 1) {
-    const step = f * 2.3, cx = W - mx0 * .78, mean = ne.reduce((t, q) => t + q.t[1], 0) / ne.length;
-    let y0 = mean - step * (ne.length - 1) / 2; y0 = Math.max(my0, Math.min(H - my0 - step * (ne.length - 1), y0));
+    const step = overLeg ? colStep : f * 2.3, cx = overLeg ? legL + r : P(40, LON1)[0] + gapNE, mean = ne.reduce((t, q) => t + q.t[1], 0) / ne.length;
+    let y0 = overLeg ? my0 + r : mean - step * (ne.length - 1) / 2; y0 = Math.max(my0, Math.min(H - my0 - step * (ne.length - 1), y0));
     ne.forEach((q, i) => { q.x = cx; q.y = y0 + i * step; q.fixed = true; });
   }
   // Stations near Atlanta are moved out along their own line so their badges do not pile up on it, then any badges that still touch are nudged apart.
